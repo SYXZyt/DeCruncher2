@@ -8,7 +8,11 @@ namespace DeCruncher
 	class PackageCollection final
 	{
 	private:
+#ifdef _DEBUG
+		std::unordered_map<std::string, class Package*> mPackages; //When debbugging, use string keys so we can see the name of the package in the debugger
+#else
 		std::unordered_map<uint64_t, class Package*> mPackages;
+#endif
 
 	public:
 		void LoadPackage(const std::string& filename);

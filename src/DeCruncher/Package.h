@@ -33,7 +33,11 @@ namespace DeCruncher
 	class Package final
 	{
 	private:
+#ifdef _DEBUG
+		std::unordered_map<std::string, FileDataInfo> mFileData; //When debbugging, use string keys so we can see the name of the package in the debugger
+#else
 		std::unordered_map<uint64_t, FileDataInfo> mFileData;
+#endif
 		Header header;
 		uint64_t mFileNameHash = 0ull;
 		DC_HANDLE mFileMap;

@@ -51,19 +51,32 @@ void DeCruncher::Package::LoadData()
 		fileDataInfo.offset = header.dataOffset + fileOffset;
 		fileDataInfo.size = fileSize;
 
+#ifdef _DEBUG
+		mFileData[fileName] = fileDataInfo;
+#else
 		mFileData[calculatedHash] = fileDataInfo;
+#endif
 	}
 }
 
 bool DeCruncher::Package::HasFile(const std::string& filename) const
 {
+#ifdef _DEBUG
+	return mFileData.find(filename) != mFileData.end();
+#else
 	return mFileData.find(StringHash(filename)) != mFileData.end();
+#endif
 }
 
 void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& size) const
 {
 	size_t fileNameHash = StringHash(filename);
+
+#ifdef _DEBUG
+	auto it = mFileData.find(filename);
+#else
 	auto it = mFileData.find(fileNameHash);
+#endif
 	if (it == mFileData.end())
 	{
 		size = 0ull;
