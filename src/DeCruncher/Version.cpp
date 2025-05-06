@@ -1,3 +1,3 @@
 #include "Version.h"
 
-const DeCruncher::Version DeCruncher::Version::Current = { 2, 0, 0 };
+const DeCruncher::Version DeCruncher::Version::Current = { 2, 1, 0 };
