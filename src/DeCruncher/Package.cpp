@@ -1,0 +1,149 @@
+#include "Package.h"
+#include <stdexcept>
+#include <filesystem>
+#include <DeCruncher/Version.h>
+
+using namespace DeCruncher;
+
+void DeCruncher::Package::LoadData()
+{
+	uint8_t* data = mFileDataPtr;
+	header.magic = ReaderHelper::ReadUInt32(data);
+	header.version = ReaderHelper::ReadUInt32(data);
+	header.fileCount = ReaderHelper::ReadUInt64(data);
+	header.fileTableOffset = ReaderHelper::ReadUInt64(data);
+	header.dataOffset = ReaderHelper::ReadUInt64(data);
+
+	//Before continuing, check for an invalid header by checking if the magic number is correct
+	//If it isn't, then it likely means the file is corrupted or not a package file
+	//The magic number should equate to "CRNC"*
+	if (header.magic != 0x434E5243)
+		throw std::runtime_error("Invalid package file");
+
+	//Now we should validate the version that this package uses
+	//If it is newer than the current version supported by this library, then we should throw an error
+	//Since it may use features that are not supported by this library, or atleast this version
+	Version packageVersion(header.version);
+
+	if (packageVersion > Version::Current)
+		throw std::runtime_error("Package file version is too new for this library version");
+
+	//The earlist version of this package format is 2.0.0
+	//Earlier Cruncher1 packages are unsupported as they use a different format
+	if (packageVersion < Version(2, 0, 0))
+		throw std::runtime_error("Package file is not Cruncher2 format and cannot be opened");
+
+	//data = mFileDataPtr + header.fileTableOffset;
+	size_t t = data - mFileDataPtr;
+
+	for (uint32_t i = 0; i < header.fileCount; i++)
+	{
+		uint64_t hash = ReaderHelper::ReadUInt64(data);
+		std::string fileName = ReaderHelper::ReadNullTerminatedString(data);
+		uint64_t calculatedHash = StringHash(fileName);
+		uint64_t fileSize = ReaderHelper::ReadUInt64(data);
+		uint64_t fileOffset = ReaderHelper::ReadUInt64(data);
+
+		if (calculatedHash != hash)
+			throw std::runtime_error("Calculated hash does not match hash from package file");
+
+		FileDataInfo fileDataInfo{};
+		fileDataInfo.offset = header.dataOffset + fileOffset;
+		fileDataInfo.size = fileSize;
+
+		mFileData[calculatedHash] = fileDataInfo;
+	}
+}
+
+bool DeCruncher::Package::HasFile(const std::string& filename) const
+{
+	return mFileData.find(StringHash(filename)) != mFileData.end();
+}
+
+void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& size) const
+{
+	size_t fileNameHash = StringHash(filename);
+	auto it = mFileData.find(fileNameHash);
+	if (it == mFileData.end())
+	{
+		size = 0ull;
+		return nullptr;
+	}
+
+	const FileDataInfo& fileDataInfo = it->second;
+	size = fileDataInfo.size;
+	uint8_t* data = mFileDataPtr + fileDataInfo.offset;
+
+	return data;
+}
+
+DeCruncher::Package::Package(const std::string& filename)
+{
+	HANDLE file = CreateFileA(
+		filename.c_str(),
+		GENERIC_READ,
+		FILE_SHARE_READ,
+		NULL,
+		OPEN_EXISTING,
+		FILE_ATTRIBUTE_NORMAL,
+		NULL
+	);
+
+	if (!std::filesystem::exists(filename))
+		throw std::runtime_error("File does not exist");
+
+	if (file == INVALID_HANDLE_VALUE)
+		throw std::runtime_error("Failed to open file");
+
+	size_t fileSize = 0ull;
+	if (!GetFileSizeEx(file, (PLARGE_INTEGER)&fileSize))
+	{
+		CloseHandle(file);
+		throw std::runtime_error("Failed to get file size");
+	}
+
+	if (!fileSize)
+	{
+		CloseHandle(file);
+		throw std::runtime_error("File is empty");
+	}
+
+	mFileMap = CreateFileMappingA(
+		file,
+		NULL,
+		PAGE_READONLY,
+		0,
+		0,
+		NULL
+	);
+
+	if (!mFileMap)
+	{
+		CloseHandle(file);
+		throw std::runtime_error("Failed to create file mapping");
+	}
+
+	mFileDataPtr = (uint8_t*)MapViewOfFile(
+		mFileMap,
+		FILE_MAP_READ,
+		0,
+		0,
+		fileSize
+	);
+
+	CloseHandle(file);
+
+	LoadData();
+}
+
+DeCruncher::Package::~Package()
+{
+	UnmapViewOfFile(mFileDataPtr);
+	mFileDataPtr = nullptr;
+
+	if (mFileMap != DC_INVALID_HANDLE)
+	{
+		CloseHandle(mFileMap);
+		mFileMap = DC_INVALID_HANDLE;
+	}
+}
