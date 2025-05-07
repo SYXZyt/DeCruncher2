@@ -20,7 +20,9 @@ set(ZLIB_SRC
 	src/DeCruncher/vendor/zlib/zutil.c
 )
 
-add_library(DeCruncher STATIC ${ZLIB_SRC} src/DeCruncher/Package.cpp "src/DeCruncher/Header.h" "src/DeCruncher/PackageCollection.h" "src/DeCruncher/ReadingHelper.h" "src/DeCruncher/Version.h" "src/DeCruncher/PackageCollection.cpp" "src/DeCruncher/Version.cpp" "src/DeCruncher/Compression.cpp" "src/DeCruncher/VirtualMemory.cpp")
+add_library(DeCruncher STATIC src/DeCruncher/Package.cpp "src/DeCruncher/Header.h" "src/DeCruncher/PackageCollection.h" "src/DeCruncher/ReadingHelper.h" "src/DeCruncher/Version.h" "src/DeCruncher/PackageCollection.cpp" "src/DeCruncher/Version.cpp" "src/DeCruncher/Compression.cpp" "src/DeCruncher/VirtualMemory.cpp")
+
+target_link_libraries(DeCruncher ${CMAKE_CURRENT_LIST_DIR}/lib/zlib.lib)
 
 target_include_directories(DeCruncher
 	PUBLIC
