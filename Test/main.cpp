@@ -54,4 +54,15 @@ int main()
 	{
 		std::cout << "File not found\n";
 	}
+
+	data = packages.GetFile("bunker.json", size);
+	if (data)
+	{
+		std::cout << "File size: " << size << '\n';
+		std::cout << "File data: " << std::string((char*)data, size) << '\n';
+	}
+	else
+	{
+		std::cout << "File not found\n";
+	}
 }
