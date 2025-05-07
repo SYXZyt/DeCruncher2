@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include <string>
 #include <DeCruncher/Header.h>
+#include <DeCruncher/VirtualMemory.h>
 
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -35,8 +36,10 @@ namespace DeCruncher
 	private:
 #ifdef _DEBUG
 		std::unordered_map<std::string, FileDataInfo> mFileData; //When debbugging, use string keys so we can see the name of the package in the debugger
+		std::unordered_map<std::string, VirtualMemory> mDecompressedData;
 #else
 		std::unordered_map<uint64_t, FileDataInfo> mFileData;
+		std::unordered_map<uint64_t, VirtualMemory> mDecompressedData;
 #endif
 		Header header;
 		uint64_t mFileNameHash = 0ull;

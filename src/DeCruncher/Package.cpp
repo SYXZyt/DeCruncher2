@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include <filesystem>
 #include <DeCruncher/Version.h>
+#include <DeCruncher/Compression.h>
 
 using namespace DeCruncher;
 
@@ -33,14 +34,16 @@ void DeCruncher::Package::LoadData()
 	if (packageVersion < Version(2, 0, 0))
 		throw std::runtime_error("Package file is not Cruncher2 format and cannot be opened");
 
-	//data = mFileDataPtr + header.fileTableOffset;
-	size_t t = data - mFileDataPtr;
-
 	for (uint32_t i = 0; i < header.fileCount; i++)
 	{
 		uint64_t hash = ReaderHelper::ReadUInt64(data);
 		std::string fileName = ReaderHelper::ReadNullTerminatedString(data);
 		uint64_t calculatedHash = StringHash(fileName);
+
+		bool compressed = false;
+		if (Version(header.version) >= Version(2, 2, 0))
+			compressed = ReaderHelper::ReadBool(data);
+
 		uint64_t fileSize = ReaderHelper::ReadUInt64(data);
 		uint64_t fileOffset = ReaderHelper::ReadUInt64(data);
 
@@ -56,6 +59,21 @@ void DeCruncher::Package::LoadData()
 #else
 		mFileData[calculatedHash] = fileDataInfo;
 #endif
+
+		if (compressed)
+		{
+			uint8_t* compressed = mFileDataPtr + fileDataInfo.offset;
+			size_t compressedSize = fileDataInfo.size;
+			std::vector<uint8_t> decompressed = Compression::Decompress(compressed, compressedSize);
+
+			VirtualMemory vrtMemory(decompressed.data(), decompressed.size());
+			
+#ifdef _DEBUG
+			mDecompressedData[fileName] = std::move(vrtMemory);
+#else
+			mDecompressedData[calculatedHash] = std::move(vrtMemory);
+#endif
+		}
 	}
 }
 
@@ -81,6 +99,19 @@ void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& si
 	{
 		size = 0ull;
 		return nullptr;
+	}
+
+	//If the file is compressed, we need to return the decompressed data
+#ifdef _DEBUG
+	auto itDecompressed = mDecompressedData.find(filename);
+#else
+	auto itDecompressed = mDecompressedData.find(fileNameHash);
+#endif
+	if (itDecompressed != mDecompressedData.end())
+	{
+		const VirtualMemory& vmem = itDecompressed->second;
+		size = vmem.GetSize();
+		return vmem.GetPointer();
 	}
 
 	const FileDataInfo& fileDataInfo = it->second;

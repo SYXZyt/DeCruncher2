@@ -21,6 +21,14 @@ namespace DeCruncher::ReaderHelper
 		uint8_t bytes[8];
 	};
 
+	inline bool ReadBool(uint8_t*& data)
+	{
+		bool result = *data != 0;
+		++data;
+
+		return result;
+	}
+
 	inline uint16_t ReadUInt16(uint8_t* data, size_t& offset)
 	{
 		BytesToUInt16 result{};
