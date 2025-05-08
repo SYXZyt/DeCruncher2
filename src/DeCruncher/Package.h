@@ -21,12 +21,9 @@
 
 namespace DeCruncher
 {
-	/*
-		How this works is that we load a package from disk, but rather than loading it into memory, we use virtual memory
-	*/
-
 	struct FileDataInfo
 	{
+		std::string fileName;
 		uint64_t offset;
 		uint64_t size;
 	};
@@ -51,6 +48,8 @@ namespace DeCruncher
 	public:
 		bool HasFile(const std::string& filename) const;
 		void* GetFileData(const std::string& filename, uint64_t& size) const;
+
+		std::vector<std::string> GetFilesInDirectory(const std::string& directory) const;
 
 		Package(const std::string& filename);
 		~Package();

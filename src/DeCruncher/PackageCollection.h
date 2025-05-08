@@ -16,6 +16,7 @@ namespace DeCruncher
 
 	public:
 		void LoadPackage(const std::string& filename);
+		std::vector<std::string> GetFilesInDirectory(const std::string& directory);
 
 		void* GetFile(const std::string& filename, size_t& size);
 	};

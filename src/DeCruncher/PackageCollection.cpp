@@ -12,6 +12,18 @@ void DeCruncher::PackageCollection::LoadPackage(const std::string& filename)
 #endif
 }
 
+std::vector<std::string> DeCruncher::PackageCollection::GetFilesInDirectory(const std::string& directory)
+{
+	std::vector<std::string> files;
+	for (auto& package : mPackages)
+	{
+		auto packageFiles = package.second->GetFilesInDirectory(directory);
+		files.insert(files.end(), packageFiles.begin(), packageFiles.end());
+	}
+
+	return files;
+}
+
 void* DeCruncher::PackageCollection::GetFile(const std::string& filename, size_t& size)
 {
 	for (auto& package : mPackages)

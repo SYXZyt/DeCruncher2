@@ -53,6 +53,7 @@ void DeCruncher::Package::LoadData()
 		FileDataInfo fileDataInfo{};
 		fileDataInfo.offset = header.dataOffset + fileOffset;
 		fileDataInfo.size = fileSize;
+		fileDataInfo.fileName = fileName;
 
 #ifdef _DEBUG
 		mFileData[fileName] = fileDataInfo;
@@ -119,6 +120,35 @@ void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& si
 	uint8_t* data = mFileDataPtr + fileDataInfo.offset;
 
 	return data;
+}
+
+static bool IsPathInSubdir(const std::string& path, const std::string& subdir)
+{
+	std::filesystem::path fullPath = std::filesystem::weakly_canonical(path);
+	std::filesystem::path fullSubdir = std::filesystem::weakly_canonical(subdir);
+
+	auto pathIt = fullPath.begin();
+	auto subdirIt = fullSubdir.begin();
+
+	for (; subdirIt != fullSubdir.end(); ++subdirIt, ++pathIt)
+		if (pathIt == fullPath.end() || *pathIt != *subdirIt)
+			return false;
+
+	return true;
+}
+
+std::vector<std::string> DeCruncher::Package::GetFilesInDirectory(const std::string& directory) const
+{
+	std::vector<std::string> files;
+	for (const auto& [key, value] : mFileData)
+	{
+		const std::string& fileName = value.fileName;
+		
+		if (IsPathInSubdir(fileName, directory))
+			files.push_back(fileName);
+	}
+
+	return files;
 }
 
 DeCruncher::Package::Package(const std::string& filename)

@@ -65,4 +65,11 @@ int main()
 	{
 		std::cout << "File not found\n";
 	}
+
+
+	std::vector<std::string> files = packages.GetFilesInDirectory("FolderTest/DirTest");
+	for (const auto& file : files)
+	{
+		std::cout << "File in directory: " << file << '\n';
+	}
 }
