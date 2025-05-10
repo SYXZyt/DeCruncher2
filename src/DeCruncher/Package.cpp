@@ -124,17 +124,7 @@ void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& si
 
 static bool IsPathInSubdir(const std::string& path, const std::string& subdir)
 {
-	std::filesystem::path fullPath = std::filesystem::weakly_canonical(path);
-	std::filesystem::path fullSubdir = std::filesystem::weakly_canonical(subdir);
-
-	auto pathIt = fullPath.begin();
-	auto subdirIt = fullSubdir.begin();
-
-	for (; subdirIt != fullSubdir.end(); ++subdirIt, ++pathIt)
-		if (pathIt == fullPath.end() || *pathIt != *subdirIt)
-			return false;
-
-	return true;
+	return path.find(subdir) != std::string::npos;
 }
 
 std::vector<std::string> DeCruncher::Package::GetFilesInDirectory(const std::string& directory) const
