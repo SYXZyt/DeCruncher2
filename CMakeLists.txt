@@ -22,7 +22,17 @@ set(ZLIB_SRC
 
 add_library(DeCruncher STATIC src/DeCruncher/Package.cpp "src/DeCruncher/Header.h" "src/DeCruncher/PackageCollection.h" "src/DeCruncher/ReadingHelper.h" "src/DeCruncher/Version.h" "src/DeCruncher/PackageCollection.cpp" "src/DeCruncher/Version.cpp" "src/DeCruncher/Compression.cpp" "src/DeCruncher/VirtualMemory.cpp")
 
-target_link_libraries(DeCruncher ${CMAKE_CURRENT_LIST_DIR}/lib/zlib.lib)
+if (WIN32)
+	target_link_libraries(DeCruncher ${CMAKE_CURRENT_LIST_DIR}/lib/zlib.lib)
+else()
+	find_package(ZLIB REQUIRED)
+	if (ZLIB_FOUND)
+		target_include_directories(DeCruncher PUBLIC ${ZLIB_INCLUDE_DIRS})
+		target_link_libraries(DeCruncher ${ZLIB_LIBRARIES})
+	else()
+		message(FATAL_ERROR "ZLIB not found")
+	endif()
+endif()
 
 target_include_directories(DeCruncher
 	PUBLIC

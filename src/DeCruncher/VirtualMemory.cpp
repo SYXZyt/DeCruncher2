@@ -61,7 +61,7 @@ VirtualMemory& DeCruncher::VirtualMemory::operator=(VirtualMemory&& other) noexc
 DeCruncher::VirtualMemory::VirtualMemory(uint8_t* data, size_t size)
 {
 	mSize = size;
-	mVMemPtr = mgVirtualAlloc(nullptr, size);
+	mVMemPtr = mgVirtualAlloc(data, size);
 
 	memcpy(mVMemPtr, data, size);
 }
