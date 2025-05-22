@@ -143,6 +143,7 @@ std::vector<std::string> DeCruncher::Package::GetFilesInDirectory(const std::str
 
 DeCruncher::Package::Package(const std::string& filename)
 {
+#ifdef WIN32
 	HANDLE file = CreateFileA(
 		filename.c_str(),
 		GENERIC_READ,
@@ -196,12 +197,43 @@ DeCruncher::Package::Package(const std::string& filename)
 	);
 
 	CloseHandle(file);
+#else
+	mFileMap = open(filename.c_str(), O_RDONLY);
+	if (mFileMap == DC_INVALID_HANDLE)
+		throw std::runtime_error("Failed to open file");
+
+	struct stat st{};
+	if (fstat(mFileMap, &st) == -1)
+	{
+		close(mFileMap);
+		throw std::runtime_error("Failed to get file size");
+	}
+
+	mFileDataPtr = (uint8_t*)mmap(
+		nullptr,
+		st.st_size,
+		PROT_READ,
+		MAP_PRIVATE,
+		mFileMap,
+		0
+	);
+
+	if (mFileDataPtr == MAP_FAILED)
+	{
+		close(mFileMap);
+		throw std::runtime_error("Failed to map file");
+	}
+
+	mFileSize = st.st_size;
+
+#endif
 
 	LoadData();
 }
 
 DeCruncher::Package::~Package()
 {
+#ifdef WIN32
 	UnmapViewOfFile(mFileDataPtr);
 	mFileDataPtr = nullptr;
 
@@ -210,4 +242,15 @@ DeCruncher::Package::~Package()
 		CloseHandle(mFileMap);
 		mFileMap = DC_INVALID_HANDLE;
 	}
+#else
+	if (mFileDataPtr)
+		munmap(mFileDataPtr, mFileSize);
+
+	if (mFileMap != DC_INVALID_HANDLE)
+	{
+		close(mFileMap);
+		mFileMap = DC_INVALID_HANDLE;
+	}
+
+#endif
 }

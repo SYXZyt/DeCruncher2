@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <cstddef>
 
 namespace DeCruncher
@@ -13,11 +14,11 @@ namespace DeCruncher
 		void* GetPointer() const { return mVMemPtr; }
 		size_t GetSize() const { return mSize; };
 
-		VirtualMemory& operator=(VirtualMemory&& other);
+		VirtualMemory& operator=(VirtualMemory&& other) noexcept;
 
 		VirtualMemory() = default;
 		VirtualMemory(uint8_t* data, size_t size);
-		VirtualMemory(VirtualMemory&& other);
+		VirtualMemory(VirtualMemory&& other) noexcept;
 		~VirtualMemory();
 	};
 }
