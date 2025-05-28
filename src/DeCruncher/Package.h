@@ -55,6 +55,7 @@ namespace DeCruncher
 		void* GetFileData(const std::string& filename, uint64_t& size) const;
 
 		std::vector<std::string> GetFilesInDirectory(const std::string& directory) const;
+		std::vector<std::string> GetAllFiles() const;
 
 		Package(const std::string& filename);
 		~Package();

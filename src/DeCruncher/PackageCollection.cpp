@@ -50,3 +50,15 @@ void DeCruncher::PackageCollection::Clear()
 
 	mPackages.clear();
 }
+
+std::vector<std::string> DeCruncher::PackageCollection::GetAllFiles() const
+{
+	std::vector<std::string> files;
+	for (const auto& package : mPackages)
+	{
+		auto packageFiles = package.second->GetAllFiles();
+		files.insert(files.end(), packageFiles.begin(), packageFiles.end());
+	}
+
+	return files;
+}

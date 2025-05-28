@@ -254,3 +254,15 @@ DeCruncher::Package::~Package()
 
 #endif
 }
+
+std::vector<std::string> DeCruncher::Package::GetAllFiles() const
+{
+	std::vector<std::string> files;
+	for (const auto& [key, value] : mFileData)
+	{
+		const std::string& fileName = value.fileName;
+		files.push_back(fileName);
+	}
+
+	return files;
+}

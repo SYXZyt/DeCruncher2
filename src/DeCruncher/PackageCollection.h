@@ -17,6 +17,16 @@ namespace DeCruncher
 	public:
 		void LoadPackage(const std::string& filename);
 		std::vector<std::string> GetFilesInDirectory(const std::string& directory);
+		std::vector<std::string> GetAllFiles() const;
+
+		class Package* GetPackage(const std::string& filename)
+		{
+			auto it = mPackages.find(filename);
+			if (it != mPackages.end())
+				return it->second;
+
+			return nullptr;
+		}
 
 		void RemovePackage(const std::string& filename);
 		void Clear();
