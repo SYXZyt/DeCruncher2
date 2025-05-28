@@ -33,3 +33,20 @@ void* DeCruncher::PackageCollection::GetFile(const std::string& filename, size_t
 	size = 0ull;
 	return nullptr;
 }
+
+void DeCruncher::PackageCollection::RemovePackage(const std::string& filename)
+{
+	if (mPackages.find(filename) != mPackages.end())
+	{
+		delete mPackages[filename];
+		mPackages.erase(filename);
+	}
+}
+
+void DeCruncher::PackageCollection::Clear()
+{
+	for (auto& package : mPackages)
+		delete package.second;
+
+	mPackages.clear();
+}
