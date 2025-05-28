@@ -2,6 +2,7 @@
 #include <DeCruncher/DeCruncher.h>
 #include <DeCruncher//Package.h>
 #include <unordered_map>
+#include <optional>
 
 namespace DeCruncher
 {
@@ -30,6 +31,9 @@ namespace DeCruncher
 
 		void RemovePackage(const std::string& filename);
 		void Clear();
+
+		//Returns nullopt if the file does not exist
+		std::optional<bool> IsFileCompressed(const std::string& filename) const;
 
 		void* GetFile(const std::string& filename, size_t& size);
 	};

@@ -4,6 +4,7 @@
 #include <vector>
 #include <DeCruncher/Header.h>
 #include <DeCruncher/VirtualMemory.h>
+#include <optional>
 
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -53,6 +54,8 @@ namespace DeCruncher
 	public:
 		bool HasFile(const std::string& filename) const;
 		void* GetFileData(const std::string& filename, uint64_t& size) const;
+
+		std::optional<bool> IsFileCompressed(const std::string& filename) const;
 
 		std::vector<std::string> GetFilesInDirectory(const std::string& directory) const;
 		std::vector<std::string> GetAllFiles() const;

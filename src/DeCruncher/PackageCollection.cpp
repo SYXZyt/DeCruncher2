@@ -62,3 +62,14 @@ std::vector<std::string> DeCruncher::PackageCollection::GetAllFiles() const
 
 	return files;
 }
+
+std::optional<bool> DeCruncher::PackageCollection::IsFileCompressed(const std::string& filename) const
+{
+	for (const auto& package : mPackages)
+	{
+		if (package.second->HasFile(filename))
+			return package.second->IsFileCompressed(filename);
+	}
+
+	return std::nullopt;
+}

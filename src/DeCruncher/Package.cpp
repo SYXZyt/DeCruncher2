@@ -122,6 +122,27 @@ void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& si
 	return data;
 }
 
+std::optional<bool> DeCruncher::Package::IsFileCompressed(const std::string& filename) const
+{
+	if (!HasFile(filename))
+		return std::nullopt;
+
+	const FileDataInfo& fileDataInfo = 
+#ifdef _DEBUG
+		mFileData.at(filename);
+#else
+		mFileData.at(StringHash(filename));
+#endif
+
+	//If the version is less than 2.2.0, then we assume it is not compressed
+	if (Version(header.version) < Version(2, 2, 0))
+		return false;
+
+	//If the file is not in the map, then it means that the file is not compressed
+	//This map only stores decompressed data for compressed files
+	return mDecompressedData.find(fileDataInfo.fileName) != mDecompressedData.end() ? true : false;
+}
+
 static bool IsPathInSubdir(const std::string& path, const std::string& subdir)
 {
 	return path.find(subdir) != std::string::npos;
