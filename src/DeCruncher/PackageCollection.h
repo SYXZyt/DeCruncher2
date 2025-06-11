@@ -1,8 +1,9 @@
 #pragma once
 #include <DeCruncher/DeCruncher.h>
-#include <DeCruncher//Package.h>
+#include <DeCruncher/Package.h>
 #include <unordered_map>
 #include <optional>
+#include <DeCruncher/StringHash.h>
 
 namespace DeCruncher
 {
@@ -22,7 +23,11 @@ namespace DeCruncher
 
 		class Package* GetPackage(const std::string& filename)
 		{
+#ifdef _DEBUG
 			auto it = mPackages.find(filename);
+#else
+			auto it = mPackages.find(StringHash(filename));
+#endif
 			if (it != mPackages.end())
 				return it->second;
 

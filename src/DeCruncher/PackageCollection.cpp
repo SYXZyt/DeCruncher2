@@ -36,11 +36,19 @@ void* DeCruncher::PackageCollection::GetFile(const std::string& filename, size_t
 
 void DeCruncher::PackageCollection::RemovePackage(const std::string& filename)
 {
+#ifdef _DEBUG
 	if (mPackages.find(filename) != mPackages.end())
 	{
 		delete mPackages[filename];
 		mPackages.erase(filename);
 	}
+#else
+	if (mPackages.find(StringHash(filename)) != mPackages.end())
+	{
+		delete mPackages[StringHash(filename)];
+		mPackages.erase(StringHash(filename));
+	}
+#endif
 }
 
 void DeCruncher::PackageCollection::Clear()
