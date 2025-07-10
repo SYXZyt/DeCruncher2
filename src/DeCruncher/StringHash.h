@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <DeCruncher/DeCruncher.h>
 
 namespace DeCruncher
 {

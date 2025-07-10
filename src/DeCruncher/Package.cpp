@@ -140,7 +140,11 @@ std::optional<bool> DeCruncher::Package::IsFileCompressed(const std::string& fil
 
 	//If the file is not in the map, then it means that the file is not compressed
 	//This map only stores decompressed data for compressed files
+#ifdef _DEBUG
 	return mDecompressedData.find(fileDataInfo.fileName) != mDecompressedData.end() ? true : false;
+#else
+	return mDecompressedData.find(StringHash(fileDataInfo.fileName)) != mDecompressedData.end() ? true : false;
+#endif
 }
 
 static bool IsPathInSubdir(const std::string& path, const std::string& subdir)
