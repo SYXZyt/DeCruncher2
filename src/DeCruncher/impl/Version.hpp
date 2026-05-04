@@ -13,6 +13,10 @@ namespace DeCruncher
 
 		static const Version Current;
 
+		Version NoPatch() const {
+			return Version(major, minor, 0);
+		}
+
 		uint32_t PackedVersion() const
 		{
 			return ((uint32_t)major << 16) |

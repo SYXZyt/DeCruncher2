@@ -25,10 +25,24 @@ void DeCruncher::Package::LoadData()
 	//Now we should validate the version that this package uses
 	//If it is newer than the current version supported by this library, then we should throw an error
 	//Since it may use features that are not supported by this library, or atleast this version
+	//As of 2.2.2, the patch version will be guarenteed to be compatible with any version. So say we are 2.2.2, and we try to
+	//load a 2.2.3 package. It will be ok. Only on same maj.min builds, so we can't load a 2.3.0.
+	//Again this is only guarenteed for 2.2.2+
 	Version packageVersion(header.version);
 
-	if (packageVersion > Version::Current)
-		throw std::runtime_error("Package file version is too new for this library version");
+	if (Version::Current >= Version(2, 2, 2))
+	{
+		Version usNoPatch = Version::Current.NoPatch();
+		Version themNoPatch = packageVersion.NoPatch();
+
+		if (themNoPatch > usNoPatch)
+			throw std::runtime_error("Package file version is too new for this library version");
+	}
+	else
+	{
+		if (packageVersion > Version::Current)
+			throw std::runtime_error("Package file version is too new for this library version");
+	}
 
 	//The earlist version of this package format is 2.0.0
 	//Earlier Cruncher1 packages are unsupported as they use a different format
