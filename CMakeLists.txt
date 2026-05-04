@@ -28,7 +28,7 @@ set(DECRUNCHER_SRC
 	src/DeCruncher/impl/PackageCollection.cpp
 	src/DeCruncher/impl/Compression.cpp
 	src/DeCruncher/impl/VirtualMemory.cpp
-)
+ "src/DeCruncher/PackageAPI.cpp")
 
 add_library(DeCruncher_static STATIC ${DECRUNCHER_SRC})
 add_library(DeCruncher SHARED ${DECRUNCHER_SRC})
