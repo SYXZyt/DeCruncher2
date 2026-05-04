@@ -1,7 +1,12 @@
-﻿cmake_minimum_required(VERSION 3.8)
+﻿cmake_minimum_required(VERSION 3.10)
+project("DeCruncher")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(LIBRARY_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
+set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
 
 if (DEFINED ENV{VCPKG_ROOT})
 	set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
@@ -9,21 +14,37 @@ if (DEFINED ENV{VCPKG_ROOT})
 	message("Using toolchain ${CMAKE_TOOLCHAIN_FILE}")
 endif ()
 
-project("DeCruncher")
+find_package(ZLIB REQUIRED)
 
-add_library(DeCruncher STATIC
-	src/DeCruncher/Package.cpp
-	src/DeCruncher/Header.h
-	src/DeCruncher/PackageCollection.h
-	src/DeCruncher/ReadingHelper.h
-	src/DeCruncher/Version.h
-	src/DeCruncher/Version.cpp
-	src/DeCruncher/PackageCollection.cpp
-	src/DeCruncher/Compression.cpp
-	src/DeCruncher/VirtualMemory.cpp
+set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+
+set(DECRUNCHER_SRC
+	src/DeCruncher/impl/Package.cpp
+	src/DeCruncher/impl/Header.hpp
+	src/DeCruncher/impl/PackageCollection.hpp
+	src/DeCruncher/impl/ReadingHelper.hpp
+	src/DeCruncher/impl/Version.hpp
+	src/DeCruncher/impl/Version.cpp
+	src/DeCruncher/impl/PackageCollection.cpp
+	src/DeCruncher/impl/Compression.cpp
+	src/DeCruncher/impl/VirtualMemory.cpp
 )
 
+add_library(DeCruncher_static STATIC ${DECRUNCHER_SRC})
+add_library(DeCruncher SHARED ${DECRUNCHER_SRC})
+
+target_link_libraries(DeCruncher_static PRIVATE ZLIB::ZLIB)
+target_link_libraries(DeCruncher PRIVATE ZLIB::ZLIB)
+
+target_compile_definitions(DeCruncher PRIVATE DECRUNCH2_EXPORTS)
+
 target_include_directories(DeCruncher
+	PUBLIC
+		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/>
+		$<INSTALL_INTERFACE:src/>
+)
+
+target_include_directories(DeCruncher_static
 	PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/>
 		$<INSTALL_INTERFACE:src/>

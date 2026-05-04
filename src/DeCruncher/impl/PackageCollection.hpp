@@ -1,20 +1,16 @@
 #pragma once
-#include <DeCruncher/DeCruncher.h>
-#include <DeCruncher/Package.h>
+#include <DeCruncher/impl/DeCruncher.hpp>
+#include <DeCruncher/impl/Package.hpp>
 #include <unordered_map>
 #include <optional>
-#include <DeCruncher/StringHash.h>
+#include <DeCruncher/impl/StringHash.hpp>
 
 namespace DeCruncher
 {
 	class PackageCollection final
 	{
 	private:
-#ifdef _DEBUG
-		std::unordered_map<std::string, class Package*> mPackages; //When debbugging, use string keys so we can see the name of the package in the debugger
-#else
-		std::unordered_map<uint64_t, class Package*> mPackages;
-#endif
+		std::unordered_map<std::string, class Package*> mPackages;
 
 	public:
 		void LoadPackage(const std::string& filename);
@@ -23,11 +19,7 @@ namespace DeCruncher
 
 		class Package* GetPackage(const std::string& filename)
 		{
-#ifdef _DEBUG
 			auto it = mPackages.find(filename);
-#else
-			auto it = mPackages.find(StringHash(filename));
-#endif
 			if (it != mPackages.end())
 				return it->second;
 

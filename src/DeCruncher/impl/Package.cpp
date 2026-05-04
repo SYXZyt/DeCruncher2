@@ -1,8 +1,9 @@
-#include "Package.h"
+#include "Package.hpp"
 #include <stdexcept>
 #include <filesystem>
-#include <DeCruncher/Version.h>
-#include <DeCruncher/Compression.h>
+#include <DeCruncher/impl/Version.hpp>
+#include <DeCruncher/impl/StringHash.hpp>
+#include <DeCruncher/impl/Compression.hpp>
 
 using namespace DeCruncher;
 
@@ -17,7 +18,7 @@ void DeCruncher::Package::LoadData()
 
 	//Before continuing, check for an invalid header by checking if the magic number is correct
 	//If it isn't, then it likely means the file is corrupted or not a package file
-	//The magic number should equate to "CRNC"*
+	//The magic number should equate to "CRNC"
 	if (header.magic != 0x434E5243)
 		throw std::runtime_error("Invalid package file");
 
@@ -55,11 +56,7 @@ void DeCruncher::Package::LoadData()
 		fileDataInfo.size = fileSize;
 		fileDataInfo.fileName = fileName;
 
-#ifdef _DEBUG
 		mFileData[fileName] = fileDataInfo;
-#else
-		mFileData[calculatedHash] = fileDataInfo;
-#endif
 
 		if (compressed)
 		{
@@ -69,33 +66,21 @@ void DeCruncher::Package::LoadData()
 
 			VirtualMemory vrtMemory(decompressed.data(), decompressed.size());
 			
-#ifdef _DEBUG
 			mDecompressedData[fileName] = std::move(vrtMemory);
-#else
-			mDecompressedData[calculatedHash] = std::move(vrtMemory);
-#endif
 		}
 	}
 }
 
 bool DeCruncher::Package::HasFile(const std::string& filename) const
 {
-#ifdef _DEBUG
 	return mFileData.find(filename) != mFileData.end();
-#else
-	return mFileData.find(StringHash(filename)) != mFileData.end();
-#endif
 }
 
 void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& size) const
 {
 	size_t fileNameHash = StringHash(filename);
 
-#ifdef _DEBUG
 	auto it = mFileData.find(filename);
-#else
-	auto it = mFileData.find(fileNameHash);
-#endif
 	if (it == mFileData.end())
 	{
 		size = 0ull;
@@ -103,11 +88,7 @@ void* DeCruncher::Package::GetFileData(const std::string& filename, uint64_t& si
 	}
 
 	//If the file is compressed, we need to return the decompressed data
-#ifdef _DEBUG
 	auto itDecompressed = mDecompressedData.find(filename);
-#else
-	auto itDecompressed = mDecompressedData.find(fileNameHash);
-#endif
 	if (itDecompressed != mDecompressedData.end())
 	{
 		const VirtualMemory& vmem = itDecompressed->second;
@@ -128,11 +109,7 @@ std::optional<bool> DeCruncher::Package::IsFileCompressed(const std::string& fil
 		return std::nullopt;
 
 	const FileDataInfo& fileDataInfo = 
-#ifdef _DEBUG
 		mFileData.at(filename);
-#else
-		mFileData.at(StringHash(filename));
-#endif
 
 	//If the version is less than 2.2.0, then we assume it is not compressed
 	if (Version(header.version) < Version(2, 2, 0))
@@ -140,11 +117,7 @@ std::optional<bool> DeCruncher::Package::IsFileCompressed(const std::string& fil
 
 	//If the file is not in the map, then it means that the file is not compressed
 	//This map only stores decompressed data for compressed files
-#ifdef _DEBUG
 	return mDecompressedData.find(fileDataInfo.fileName) != mDecompressedData.end() ? true : false;
-#else
-	return mDecompressedData.find(StringHash(fileDataInfo.fileName)) != mDecompressedData.end() ? true : false;
-#endif
 }
 
 static bool IsPathInSubdir(const std::string& path, const std::string& subdir)

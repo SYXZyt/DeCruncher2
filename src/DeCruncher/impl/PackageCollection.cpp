@@ -1,15 +1,11 @@
-#include "PackageCollection.h"
+#include "PackageCollection.hpp"
 
 using namespace DeCruncher;
 
 void DeCruncher::PackageCollection::LoadPackage(const std::string& filename)
 {
 	Package* package = new Package(filename);
-#ifdef _DEBUG
 	mPackages[filename] = package;
-#else
-	mPackages[StringHash(filename)] = package;
-#endif
 }
 
 std::vector<std::string> DeCruncher::PackageCollection::GetFilesInDirectory(const std::string& directory)
@@ -36,19 +32,11 @@ void* DeCruncher::PackageCollection::GetFile(const std::string& filename, size_t
 
 void DeCruncher::PackageCollection::RemovePackage(const std::string& filename)
 {
-#ifdef _DEBUG
 	if (mPackages.find(filename) != mPackages.end())
 	{
 		delete mPackages[filename];
 		mPackages.erase(filename);
 	}
-#else
-	if (mPackages.find(StringHash(filename)) != mPackages.end())
-	{
-		delete mPackages[StringHash(filename)];
-		mPackages.erase(StringHash(filename));
-	}
-#endif
 }
 
 void DeCruncher::PackageCollection::Clear()

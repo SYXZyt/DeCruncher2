@@ -1,9 +1,8 @@
-#include <DeCruncher/DeCruncher.h>
+#include <DeCruncher/impl/DeCruncher.hpp>
 #include <iostream>
 
 #include <vector>
 #include <iostream>
-#include <DeCruncher/vendor/Zlib/zlib.h>
 #include <cstring>
 
 int main()

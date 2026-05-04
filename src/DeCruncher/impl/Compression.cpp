@@ -1,7 +1,7 @@
-#include "Compression.h"
+#include "Compression.hpp"
 
 #include <cstring>
-#include <DeCruncher/vendor/Zlib/zlib.h>
+#include <zlib.h>
 #include <stdexcept>
 
 using namespace DeCruncher;
