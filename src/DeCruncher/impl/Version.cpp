@@ -1,3 +1,3 @@
 #include "Version.hpp"
 
-const DeCruncher::Version DeCruncher::Version::Current = { 2, 2, 1 };
+const DeCruncher::Version DeCruncher::Version::Current = { 2, 2, 2 };
