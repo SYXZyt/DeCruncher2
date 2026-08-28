@@ -11,6 +11,7 @@ namespace DeCruncher
 	{
 	private:
 		std::unordered_map<std::string, class Package*> mPackages;
+		std::vector<Package*> mPackagesPrioritySorted;
 
 	public:
 		void LoadPackage(const std::string& filename);

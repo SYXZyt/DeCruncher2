@@ -10,16 +10,22 @@ using namespace DeCruncher;
 void DeCruncher::Package::LoadData()
 {
 	uint8_t* data = mFileDataPtr;
-	header.magic = ReaderHelper::ReadUInt32(data);
-	header.version = ReaderHelper::ReadUInt32(data);
-	header.fileCount = ReaderHelper::ReadUInt64(data);
-	header.fileTableOffset = ReaderHelper::ReadUInt64(data);
-	header.dataOffset = ReaderHelper::ReadUInt64(data);
+	mHeader.magic = ReaderHelper::ReadUInt32(data);
+	mHeader.version = ReaderHelper::ReadUInt32(data);
+
+	Version packageVersion(mHeader.version);
+
+	if (packageVersion.NoPatch() >= Version(3, 1, 0).NoPatch())
+		mHeader.priority = ReaderHelper::ReadUInt16(data);
+
+	mHeader.fileCount = ReaderHelper::ReadUInt64(data);
+	mHeader.fileTableOffset = ReaderHelper::ReadUInt64(data);
+	mHeader.dataOffset = ReaderHelper::ReadUInt64(data);
 
 	//Before continuing, check for an invalid header by checking if the magic number is correct
 	//If it isn't, then it likely means the file is corrupted or not a package file
 	//The magic number should equate to "CRNC"
-	if (header.magic != 0x434E5243)
+	if (mHeader.magic != 0x434E5243)
 		throw std::runtime_error("Invalid package file");
 
 	//Now we should validate the version that this package uses
@@ -28,7 +34,6 @@ void DeCruncher::Package::LoadData()
 	//As of 2.2.2, the patch version will be guarenteed to be compatible with any version. So say we are 2.2.2, and we try to
 	//load a 2.2.3 package. It will be ok. Only on same maj.min builds, so we can't load a 2.3.0.
 	//Again this is only guarenteed for 2.2.2+
-	Version packageVersion(header.version);
 
 	if (Version::Current >= Version(2, 2, 2))
 	{
@@ -49,14 +54,14 @@ void DeCruncher::Package::LoadData()
 	if (packageVersion < Version(2, 0, 0))
 		throw std::runtime_error("Package file is not Cruncher2 format and cannot be opened");
 
-	for (uint32_t i = 0; i < header.fileCount; i++)
+	for (uint32_t i = 0; i < mHeader.fileCount; i++)
 	{
 		uint64_t hash = ReaderHelper::ReadUInt64(data);
 		std::string fileName = ReaderHelper::ReadNullTerminatedString(data);
 		uint64_t calculatedHash = StringHash(fileName);
 
 		bool compressed = false;
-		if (Version(header.version) >= Version(2, 2, 0))
+		if (Version(mHeader.version) >= Version(2, 2, 0))
 			compressed = ReaderHelper::ReadBool(data);
 
 		uint64_t fileSize = ReaderHelper::ReadUInt64(data);
@@ -66,7 +71,7 @@ void DeCruncher::Package::LoadData()
 			throw std::runtime_error("Calculated hash does not match hash from package file");
 
 		FileDataInfo fileDataInfo{};
-		fileDataInfo.offset = header.dataOffset + fileOffset;
+		fileDataInfo.offset = mHeader.dataOffset + fileOffset;
 		fileDataInfo.size = fileSize;
 		fileDataInfo.fileName = fileName;
 
@@ -126,7 +131,7 @@ std::optional<bool> DeCruncher::Package::IsFileCompressed(const std::string& fil
 		mFileData.at(filename);
 
 	//If the version is less than 2.2.0, then we assume it is not compressed
-	if (Version(header.version) < Version(2, 2, 0))
+	if (Version(mHeader.version) < Version(2, 2, 0))
 		return false;
 
 	//If the file is not in the map, then it means that the file is not compressed
@@ -153,7 +158,8 @@ std::vector<std::string> DeCruncher::Package::GetFilesInDirectory(const std::str
 	return files;
 }
 
-DeCruncher::Package::Package(const std::string& filename)
+DeCruncher::Package::Package(const std::string& filename) :
+	mFilename(filename)
 {
 #ifdef WIN32
 	HANDLE file = CreateFileA(

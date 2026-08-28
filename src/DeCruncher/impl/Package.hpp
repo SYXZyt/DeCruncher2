@@ -37,10 +37,11 @@ namespace DeCruncher
 	class Package final
 	{
 	private:
-		std::unordered_map<std::string, FileDataInfo> mFileData; //When debugging, use string keys so we can see the name of the package in the debugger
+		std::unordered_map<std::string, FileDataInfo> mFileData;
 		std::unordered_map<std::string, VirtualMemory> mDecompressedData;
 
-		Header header;
+		std::string mFilename;
+		Header mHeader{};
 		uint64_t mFileNameHash = 0ull;
 		DC_HANDLE mFileMap;
 		uint8_t* mFileDataPtr = nullptr;
@@ -49,6 +50,14 @@ namespace DeCruncher
 		void LoadData();
 
 	public:
+		uint16_t Priority() const {
+			return mHeader.priority;
+		}
+
+		const std::string& Filename() const {
+			return mFilename;
+		}
+
 		bool HasFile(const std::string& filename) const;
 		void* GetFileData(const std::string& filename, uint64_t& size) const;
 
