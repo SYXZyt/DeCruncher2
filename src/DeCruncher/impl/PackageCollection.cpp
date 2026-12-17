@@ -12,7 +12,7 @@ void DeCruncher::PackageCollection::LoadPackage(const std::string& filename)
 	std::sort(mPackagesPrioritySorted.begin(), mPackagesPrioritySorted.end(), [](Package* a, Package* b)
 		{
 			if (a->Priority() != b->Priority())
-				return a->Priority() < b->Priority();
+				return a->Priority() > b->Priority();
 
 			return a < b;
 		});
